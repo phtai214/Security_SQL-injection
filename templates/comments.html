@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comments</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #4361ee;
+            --primary-hover: #3a56d4;
+            --secondary-color: #f8f9fa;
+            --text-color: #333;
+            --light-text: #6c757d;
+            --border-color: #e0e0e0;
+            --box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #f4f7fc;
+            background-image: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: var(--box-shadow);
+            width: 100%;
+            max-width: 700px;
+            text-align: center;
+            margin-top: 30px;
+            transition: transform 0.3s ease;
+        }
+
+        .container:hover {
+            transform: translateY(-5px);
+        }
+
+        h2 {
+            font-size: 32px;
+            color: var(--primary-color);
+            margin-bottom: 25px;
+            position: relative;
+            display: inline-block;
+        }
+
+        h2:after {
+            content: '';
+            position: absolute;
+            width: 60px;
+            height: 4px;
+            background-color: var(--primary-color);
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 2px;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 16px 20px;
+            margin: 20px 0;
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            font-size: 16px;
+            resize: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05) inset;
+        }
+
+        textarea:focus {
+            border-color: var(--primary-color);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+        }
+
+        button {
+            width: 100%;
+            padding: 14px 20px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        button:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(67, 97, 238, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .comments-section {
+            margin-top: 40px;
+            text-align: left;
+        }
+
+        .comments-section h3 {
+            font-size: 22px;
+            color: var(--text-color);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .comment {
+            background-color: var(--secondary-color);
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 12px;
+            border-left: 5px solid var(--primary-color);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            position: relative;
+        }
+
+        .comment:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .comment h4 {
+            margin: 0 0 10px 0;
+            font-size: 18px;
+            color: var(--text-color);
+            display: flex;
+            align-items: center;
+        }
+
+        .comment h4:before {
+            content: '\f007';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            margin-right: 10px;
+            color: var(--primary-color);
+        }
+
+        .comment p {
+            font-size: 16px;
+            color: var(--text-color);
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        .comment .timestamp {
+            font-size: 13px;
+            color: var(--light-text);
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+        }
+
+        .comment .timestamp:before {
+            content: '\f017';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            margin-right: 5px;
+        }
+
+        .delete-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background-color: transparent;
+            color: #dc3545;
+            border: none;
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            opacity: 0.7;
+        }
+
+        .delete-btn:hover {
+            background-color: rgba(220, 53, 69, 0.1);
+            transform: scale(1.1);
+            opacity: 1;
+        }
+
+        .delete-btn i {
+            font-size: 18px;
+        }
+
+        .comment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .comment-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        /* .back-btn {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(67, 97, 238, 0.3);
+            z-index: 10;
+        }
+
+        .back-btn:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 6px 15px rgba(67, 97, 238, 0.4);
+        } */
+
+        .back-btn i {
+            font-size: 18px;
+        }
+
+        .logout-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #ff4d4d 0%, #f9333f 100%);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(249, 51, 63, 0.3);
+            z-index: 10;
+            font-size: 15px;
+            font-weight: 500;
+            text-decoration: none;
+        }
+
+        .logout-btn:hover {
+            background: linear-gradient(135deg, #f9333f 0%, #ff4d4d 100%);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(249, 51, 63, 0.4);
+        }
+
+        .logout-btn i {
+            font-size: 16px;
+            transition: transform 0.3s ease;
+        }
+        
+        .logout-btn:hover i {
+            transform: translateX(3px);
+        }
+
+        .user-info {
+            position: absolute;
+            top: 20px;
+            right: 155px;
+            background: linear-gradient(to right, white, #f8f9fa);
+            padding: 10px 20px;
+            border-radius: 30px;
+            box-shadow: var(--box-shadow);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 10;
+            font-size: 14px;
+            color: var(--text-color);
+            transition: all 0.3s ease;
+            border-left: 3px solid var(--primary-color);
+        }
+
+        .user-info:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(67, 97, 238, 0.15);
+            background: linear-gradient(to right, white, #eef1ff);
+        }
+
+        .user-info i {
+            color: var(--primary-color);
+            font-size: 16px;
+            transition: transform 0.3s ease;
+        }
+        
+        .user-info:hover i {
+            transform: scale(1.2);
+        }
+        
+        .user-info span {
+            font-weight: 500;
+        }
+
+        /* CSS cho thông báo XSS Attack */
+        .xss-alert-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            z-index: 999;
+            animation: fadeIn 0.3s ease-out;
+        }
+        
+        .xss-alert {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, #ff4d4d 0%, #f9333f 100%);
+            color: white;
+            padding: 20px 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(249, 51, 63, 0.4);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            font-size: 16px;
+            font-weight: 500;
+            animation: xssAlertAnimation 0.5s ease-out, xssAlertPulse 2s infinite;
+            border-left: 5px solid #fff;
+            max-width: 90%;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            width: 500px;
+            max-width: 90%;
+        }
+        
+        .xss-alert i {
+            font-size: 40px;
+            animation: xssIconAnimation 1s infinite;
+            color: #fff;
+        }
+        
+        .xss-alert-content {
+            flex: 1;
+        }
+        
+        .xss-alert-title {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+        }
+        
+        .xss-alert-close {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: absolute;
+            top: 15px;
+            right: 15px;
+        }
+        
+        .xss-alert-close:hover {
+            background: rgba(255, 255, 255, 0.4);
+            transform: scale(1.1);
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+        
+        @keyframes xssAlertAnimation {
+            0% {
+                transform: translate(-50%, -60%);
+                opacity: 0;
+            }
+            100% {
+                transform: translate(-50%, -50%);
+                opacity: 1;
+            }
+        }
+        
+        @keyframes xssAlertPulse {
+            0% {
+                box-shadow: 0 10px 30px rgba(249, 51, 63, 0.4);
+            }
+            50% {
+                box-shadow: 0 10px 30px rgba(249, 51, 63, 0.7);
+            }
+            100% {
+                box-shadow: 0 10px 30px rgba(249, 51, 63, 0.4);
+            }
+        }
+        
+        @keyframes xssIconAnimation {
+            0% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.2);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 25px;
+                margin-top: 15px;
+            }
+            
+            h2 {
+                font-size: 26px;
+            }
+            
+            textarea {
+                padding: 12px 15px;
+            }
+            
+            /* .back-btn, .logout-btn {
+                width: 36px;
+                height: 36px;
+            } */
+            
+            .logout-btn {
+                border-radius: 50%;
+                padding: 0;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+            
+            .logout-btn i {
+                margin-right: 0;
+            }
+            
+            .logout-btn span {
+                display: none;
+            }
+            
+            .user-info {
+                top: 70px;
+                right: 20px;
+                padding: 6px 10px;
+                font-size: 12px;
+            }
+        }
+
+        /* CSS cho thông báo đăng nhập thành công */
+        .login-success-alert {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, #4CAF50 0%, #2E7D32 100%);
+            color: white;
+            padding: 25px 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(46, 125, 50, 0.4);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            font-size: 16px;
+            font-weight: 500;
+            animation: loginSuccessAnimation 0.5s ease-out, loginSuccessPulse 2s infinite;
+            border-left: 5px solid #fff;
+            max-width: 90%;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            width: 500px;
+            max-width: 90%;
+        }
+        
+        .login-success-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            z-index: 999;
+            animation: fadeIn 0.3s ease-out;
+        }
+        
+        .login-success-alert i {
+            font-size: 40px;
+            animation: loginSuccessIconAnimation 1s infinite;
+            color: #fff;
+        }
+        
+        .login-success-content {
+            flex: 1;
+        }
+        
+        .login-success-title {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+        }
+        
+        .login-success-close {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: absolute;
+            top: 15px;
+            right: 15px;
+        }
+        
+        .login-success-close:hover {
+            background: rgba(255, 255, 255, 0.4);
+            transform: scale(1.1);
+        }
+        
+        .security-badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 14px;
+            margin-top: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+        
+        .security-badge i {
+            font-size: 14px;
+            margin-right: 5px;
+            animation: none;
+        }
+        
+        @keyframes loginSuccessAnimation {
+            0% {
+                transform: translate(-50%, -60%);
+                opacity: 0;
+            }
+            100% {
+                transform: translate(-50%, -50%);
+                opacity: 1;
+            }
+        }
+        
+        @keyframes loginSuccessPulse {
+            0% {
+                box-shadow: 0 10px 30px rgba(46, 125, 50, 0.4);
+            }
+            50% {
+                box-shadow: 0 10px 30px rgba(46, 125, 50, 0.7);
+            }
+            100% {
+                box-shadow: 0 10px 30px rgba(46, 125, 50, 0.4);
+            }
+        }
+        
+        @keyframes loginSuccessIconAnimation {
+            0% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.2);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- <a href="/" class="back-btn" title="Quay lại trang chủ">
+        <i class="fas fa-arrow-left"></i>
+    </a> -->
+    
+    <a href="/logout" class="logout-btn" title="Đăng xuất">
+        <i class="fas fa-sign-out-alt"></i>
+        <span>Đăng xuất</span>
+    </a>
+    
+    <div class="user-info" title="Đang đăng nhập với tài khoản">
+        <i class="fas fa-user-circle"></i>
+        <span>{{ username }}</span>
+    </div>
+    
+    <div class="container">
+        <h2>Bình Luận</h2>
+        {% if error %}
+        <div style="background-color: #ffebee; color: #c62828; padding: 15px; border-radius: 10px; margin-bottom: 20px; text-align: left; border-left: 5px solid #c62828;">
+            <strong>Lỗi:</strong> {{ error }}
+        </div>
+        {% endif %}
+        <form action="/comments" method="post" id="comment-form">
+            <textarea name="content" id="comment-content" rows="4" placeholder="Viết bình luận của bạn tại đây..." required></textarea>
+            <button type="submit"><i class="fas fa-paper-plane"></i> Gửi Bình Luận</button>
+        </form>
+        
+        <div class="comments-section">
+            <h3>Các Bình Luận</h3>
+            {% for comment_id, username, content, user_id in comments %}
+                <div class="comment">
+                    <div class="comment-header">
+                        <h4>{{ username }}</h4>
+                        {% if user_id == current_user_id or current_user_id == 1 %}
+                        <form action="/delete_comment/{{ comment_id }}" method="post" style="margin: 0;">
+                            <button type="submit" class="delete-btn" title="Xóa bình luận">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </form>
+                        {% endif %}
+                    </div>
+                    {% if security_mode %}
+                    <p>{{ content }}</p>
+                    {% else %}
+                    <p class="comment-content">{{ content }}</p>
+                    {% endif %}
+                    <p class="timestamp">{{ "Vừa xong" if loop.first else "Đã đăng cách đây " ~ loop.index|string ~ " phút" }}</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    {% if login_success and secure_login %}
+    <script>
+        // Hiển thị thông báo đăng nhập thành công ở chế độ phòng chống
+        document.addEventListener('DOMContentLoaded', function() {
+            showLoginSuccessAlert();
+        });
+        
+        // Hàm hiển thị thông báo đăng nhập thành công
+        function showLoginSuccessAlert() {
+            // Tạo overlay nền mờ
+            var overlay = document.createElement('div');
+            overlay.className = 'login-success-overlay';
+            document.body.appendChild(overlay);
+            
+            // Tạo phần tử thông báo
+            var alertDiv = document.createElement('div');
+            alertDiv.className = 'login-success-alert';
+            alertDiv.innerHTML = `
+                <i class="fas fa-shield-alt"></i>
+                <div class="login-success-content">
+                    <div class="login-success-title">Đăng nhập an toàn!</div>
+                    <div>Bạn đã đăng nhập thành công với chế độ bảo mật được kích hoạt. Tài khoản của bạn được bảo vệ khỏi các cuộc tấn công.</div>
+                    <div class="security-badge"><i class="fas fa-check-circle"></i> Chế độ phòng chống đang bật</div>
+                </div>
+                <button class="login-success-close" onclick="closeLoginSuccessAlert()">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+            
+            // Thêm vào body
+            document.body.appendChild(alertDiv);
+            
+            // Thêm hiệu ứng âm thanh thông báo
+            var audio = new Audio('https://assets.mixkit.co/sfx/preview/mixkit-correct-answer-tone-2870.mp3');
+            audio.play();
+            
+            // Dừng âm thanh sau 2 giây
+            setTimeout(function() {
+                audio.pause();
+                audio.currentTime = 0;
+            }, 2000);
+            
+            // Tự động xóa sau 5 giây
+            setTimeout(function() {
+                closeLoginSuccessAlert();
+            }, 4000);
+        }
+        
+        // Hàm đóng thông báo đăng nhập thành công
+        function closeLoginSuccessAlert() {
+            var overlay = document.querySelector('.login-success-overlay');
+            var alert = document.querySelector('.login-success-alert');
+            
+            if (overlay) overlay.remove();
+            if (alert) alert.remove();
+        }
+    </script>
+    {% endif %}
+
+    {% if not security_mode %}
+    <script>
+        // Chỉ thực thi XSS khi gửi form
+        document.getElementById('comment-form').addEventListener('submit', function(e) {
+            var content = document.getElementById('comment-content').value;
+            if (content.includes('<script>')) {
+                var scriptContent = content.match(/<script>(.*?)<\/script>/s);
+                if (scriptContent && scriptContent[1]) {
+                    // Lưu script để thực thi sau khi form được gửi
+                    sessionStorage.setItem('xss_script', scriptContent[1]);
+                }
+            }
+        });
+
+        // Kiểm tra xem có script cần thực thi không
+        window.onload = function() {
+            var xssScript = sessionStorage.getItem('xss_script');
+            if (xssScript) {
+                // Hiển thị thông báo XSS Attack
+                showXSSAlert();
+                
+                // Thực thi script và xóa khỏi sessionStorage
+                setTimeout(function() {
+                    eval(xssScript);
+                    sessionStorage.removeItem('xss_script');
+                }, 500);
+            }
+        };
+        
+        // Hàm hiển thị thông báo XSS Attack
+        function showXSSAlert() {
+            // Tạo overlay nền mờ
+            var overlay = document.createElement('div');
+            overlay.className = 'xss-alert-overlay';
+            document.body.appendChild(overlay);
+            
+            // Tạo phần tử thông báo
+            var alertDiv = document.createElement('div');
+            alertDiv.className = 'xss-alert';
+            alertDiv.innerHTML = `
+                <i class="fas fa-exclamation-triangle"></i>
+                <div class="xss-alert-content">
+                    <div class="xss-alert-title">XSS Attack Detected!</div>
+                    <div>Phát hiện tấn công Cross-Site Scripting trên trang web này! Dữ liệu của bạn có thể bị đánh cắp.</div>
+                </div>
+                <button class="xss-alert-close" onclick="closeXSSAlert()">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+            
+            // Thêm vào body
+            document.body.appendChild(alertDiv);
+            
+            // Thêm hiệu ứng âm thanh cảnh báo
+            var audio = new Audio('https://assets.mixkit.co/sfx/preview/mixkit-alarm-digital-clock-beep-989.mp3');
+            audio.play();
+            
+            // Dừng âm thanh sau 2 giây
+            setTimeout(function() {
+                audio.pause();
+                audio.currentTime = 0;
+            }, 3000);
+            
+            // Tự động xóa sau 10 giây
+            setTimeout(function() {
+                closeXSSAlert();
+            }, 5000);
+        }
+        
+        // Hàm đóng thông báo XSS
+        function closeXSSAlert() {
+            var overlay = document.querySelector('.xss-alert-overlay');
+            var alert = document.querySelector('.xss-alert');
+            
+            if (overlay) overlay.remove();
+            if (alert) alert.remove();
+        }
+    </script>
+    {% endif %}
+</body>
+</html>
